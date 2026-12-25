@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+*.iso
+*.qcow2
+*.vmdk
+*.evtx
+*.pem
+*.key

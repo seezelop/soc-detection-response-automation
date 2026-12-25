@@ -21,7 +21,4 @@ detection engineering, incident response and security automation.
 - Reproducible investigations
 - Automated validation with GitHub Actions
 
-## Resumen en español
 
-Proyecto práctico de ciberseguridad defensiva orientado a
-detección, investigación y automatización de incidentes de seguridad.

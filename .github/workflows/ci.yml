@@ -20,9 +20,5 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Validate required files
-        run: |
-          test -s README.md
-          test -s .gitignore
-          test -s labs/01-detection-engineering/README.md
-          echo "REPOSITORY VALIDATION PASSED"
+      - name: Validate repository documentation and evidence
+        run: python3 scripts/validate_repository.py

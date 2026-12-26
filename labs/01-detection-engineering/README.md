@@ -2,50 +2,63 @@
 
 ## Objective
 
-Detect and investigate suspicious authentication and privilege
-changes in an Active Directory environment.
+Detect and investigate suspicious authentication and privilege changes in an Active Directory environment using Windows Security telemetry, then validate detection logic in Microsoft Sentinel (KQL).
 
 ## Detection scenarios
 
-| ID | Scenario | Status |
-|---|---|---|
-| DET-001 | Brute Force | Locally validated |
-| DET-002 | Password Spraying | Locally validated |
-| DET-003 | Successful login after repeated failures | Pending |
-| DET-004 | Privileged group membership change | Pending |
+| ID | Scenario | Local validation | Sentinel / KQL |
+|---|---|---|---|
+| DET-001 | Password guessing (brute force) | Validated | Pending |
+| DET-002 | Password spraying | Validated | Pending |
+| DET-003 | Successful login after repeated failures | Pending | Pending |
+| DET-004 | Privileged group membership change | Pending | Pending |
 
+## Environment
 
-## DET-001 - Brute Force Detection
+| Component | Configuration |
+|---|---|
+| Domain controller | DC01, Windows Server 2025 Evaluation |
+| Active Directory domain | corp.test (fictional lab domain) |
+| Test accounts | it.user, finance.user, hr.user |
+| Log source | Windows Security log |
+| Audit policy | Logon, Credential Validation and Kerberos Authentication Service: Success and Failure |
+| Account lockout threshold | 5 failed attempts |
+| Time zone for recorded observations | UTC-03:00 |
 
-### Security Scenario
+All tests were conducted within the lab. The existing administrator session was used to request authentication for a separate standard account without granting additional logon rights on the domain controller.
 
-A controlled password guessing simulation was performed
-against a standard Active Directory account.
+## DET-001 - Password Guessing (Brute Force)
 
-### Attack Simulation Methodology
+### Security scenario
 
-The Windows `runas` utility was used to generate controlled
-authentication attempts without closing the existing
-administrator session.
+A controlled password guessing simulation targeted a standard Active Directory account.
 
-```shell
+### Simulation methodology
+
+The Windows `runas` utility was used to request authentication for a different account without closing the existing administrator session.
+
+```powershell
 runas /user:CORP\finance.user cmd.exe
+```
 
-### Investigation Results
+The administrator is the requesting identity (Subject); `finance.user` is the target identity. An earlier test with a reportedly correct password returned error 1385 (the requested logon type was not granted). This illustrates the distinction between authentication and authorization, but is not evidence of a completed successful logon. No logon rights were relaxed.
 
-Five failed authentication attempts were recorded within
-34 seconds, triggering an account lockout.
+### Investigation results
 
-| Metric | Observed Result |
+Five failed logon events were recorded within 34 seconds, and the account lockout event was recorded during the same sequence.
+
+| Metric | Observed result |
 |---|---|
 | Target account | finance.user |
-| Failed attempts | 5 |
+| Failed logon events | 5 |
 | Time window | 34 seconds |
-| Source address | ::1 |
-| Failure substatus | 0xC000006A |
-| Account lockout | Confirmed |
+| Source address | `::1` (IPv6 loopback) |
+| Failure substatus | `0xC000006A` (incorrect password) |
+| Account lockout | Confirmed by event 4740 |
 
-### Event Correlation
+### Event correlation
+
+Date: 2026-12-26. Timestamps are local to DC01 (UTC-03:00).
 
 | Time | Event ID | Record ID | Description |
 |---|---|---|---|
@@ -56,110 +69,100 @@ Five failed authentication attempts were recorded within
 | 05:00:22 | 4740 | 6138 | Account lockout |
 | 05:00:22 | 4625 | 6139 | Failed logon |
 
-Date: 2026-12-26. Timestamps are local to DC01 (UTC-3).
+Event 4740 identifies `finance.user` as the locked account and DC01 as the caller computer. Its Audit Success keyword denotes the audited lockout operation, not a successful authentication. Record IDs preserve the recorded order when timestamps have the same displayed precision.
 
 ### Evidence
 
-![Failed logons and account lockout](evidence/det-001/brute-force-account-lockout.png)
+![Failed logons and account lockout in Windows Event Viewer](evidence/det-001/brute-force-account-lockout.png)
 
-- [Event 4625](evidence/det-001/event-4625-failed-logon.txt)
-- [Event 4740](evidence/det-001/event-4740-account-lockout.txt)
+- [Event 4625: preliminary failed logon (record 6063)](evidence/det-001/event-4625-failed-logon.txt). This event occurred at 04:39:13 and is not part of the five-event sequence above. It shows the requesting administrator, target account, interactive logon type, Secondary Logon process and wrong-password substatus.
+- [Event 4740: account lockout (record 6138)](evidence/det-001/event-4740-account-lockout.txt). This event belongs to the correlated sequence above.
+
+### Proposed detection logic
+
+- Select event 4625 with substatus `0xC000006A`.
+- Group by computer, source address and target account.
+- Identify at least five failures within five minutes.
+- Correlate event 4740 on the target account and a nearby timestamp to confirm lockout.
+
+These thresholds are lab-specific. KQL implementation and Sentinel validation remain pending.
 
 ### MITRE ATT&CK
 
-- Tactic: Credential Access (TA0006)
-- Technique: Password Guessing (T1110.001)
+- Tactic: Credential Access (TA0006).
+- Technique: [Password Guessing (T1110.001)](https://attack.mitre.org/techniques/T1110/001/).
 
-### CompTIA Security+ Applied Concepts
+### CompTIA Security+ applied concepts
 
-- Identity and Access Management
-- Account Lockout Policy
-- Detective and Preventive Controls
-- Logging and Monitoring
-- Defense in Depth
+- Identity and access management.
+- Account lockout policy.
+- Detective and preventive controls.
+- Logging and monitoring.
 
-### False Positives
+### False positives and limitations
 
-- Repeated password typing errors.
-- Applications using outdated credentials.
-- Misconfigured authentication processes.
-
-### Limitations
-
-The simulation originated locally within DC01.
-It does not represent an external network attack.
-
-Sensitive identifiers were anonymized before publication.
-
-Local investigation: validated.
-KQL and Microsoft Sentinel validation: pending.
-
+- Repeated typing errors, outdated credentials or misconfigured authentication processes can produce similar events.
+- The source was local to DC01; the evidence does not represent an external network attack.
+- A lockout confirms a protection mechanism was triggered, not that an account was compromised.
 
 ## DET-002 - Password Spraying
 
-### Security Scenario
+### Security scenario
 
-A controlled password spraying simulation was performed
-against three standard Active Directory accounts.
+A controlled password spraying simulation targeted three standard Active Directory accounts.
 
-### Simulation Methodology
+### Simulation methodology
 
-The RunAs utility was used to attempt authentication
-with the same deliberately incorrect password across
-three different accounts.
+One failed authentication request was made per account using the same deliberately incorrect password in the controlled exercise.
 
-Only one authentication attempt was performed per account.
+### Investigation results
 
-### Investigation Results
+Date: 2026-12-26. Timestamps are local to DC01 (UTC-03:00).
 
-| Time | Event ID | Record ID | Target Account | Source |
-|---|---|---|---|---|
-| 05:24:23 | 4625 | 6207 | it.user | ::1 |
-| 05:24:33 | 4625 | 6210 | finance.user | ::1 |
-| 05:24:47 | 4625 | 6218 | hr.user | ::1 |
+| Time | Event ID | Record ID | Target account | Source | Substatus |
+|---|---|---|---|---|---|
+| 05:24:23 | 4625 | 6207 | it.user | `::1` | `0xC000006A` |
+| 05:24:33 | 4625 | 6210 | finance.user | `::1` | `0xC000006A` |
+| 05:24:47 | 4625 | 6218 | hr.user | `::1` | `0xC000006A` |
 
-Date: 2026-12-26.
-
-Three distinct accounts received failed authentication
-attempts from the same source within 24 seconds.
+Three distinct accounts received failed authentication requests from the same local source within 24 seconds.
 
 ### Evidence
 
-![Password spraying correlation](evidence/det-002/password-spraying-correlation.png)
+![Password spraying event correlation](evidence/det-002/password-spraying-correlation.png)
 
-### Detection Logic
+### Proposed detection logic
 
-- Event ID: 4625
-- SubStatus: 0xC000006A
-- Group events by source address
-- Count distinct target accounts
-- Threshold: 3 distinct accounts within 5 minutes
+- Select event 4625 with substatus `0xC000006A`.
+- Group by computer and source address.
+- Count distinct target accounts, rather than total failed attempts.
+- Lab threshold: three distinct accounts within five minutes.
+
+KQL implementation and Sentinel validation remain pending.
 
 ### MITRE ATT&CK
 
-- Tactic: Credential Access (TA0006)
-- Technique: Password Spraying (T1110.003)
+- Tactic: Credential Access (TA0006).
+- Technique: [Password Spraying (T1110.003)](https://attack.mitre.org/techniques/T1110/003/).
 
-### CompTIA Security+ Applied Concepts
+### CompTIA Security+ applied concepts
 
-- Authentication attacks
-- Identity and Access Management
-- Logging and Monitoring
-- Threat Detection
+- Authentication attacks.
+- Identity and access management.
+- Logging, monitoring and threat detection.
 
-### False Positives
+### False positives and limitations
 
-- Shared authentication services.
-- Misconfigured applications.
-- Multiple users behind the same NAT gateway.
+- Shared authentication services, misconfigured applications and multiple users behind one NAT gateway can produce similar patterns.
+- Windows authentication logs do not reveal attempted passwords. The pattern is consistent with password spraying but does not independently prove password reuse.
+- The source was local to DC01. In a production network, reliable source identification and environment-specific thresholds are needed.
 
-### Limitations
+## Evidence handling
 
-Windows authentication logs do not reveal the attempted
-passwords. The observed pattern is consistent with password
-spraying but does not independently prove password reuse.
+The text exports have been sanitized and formatted for publication. The domain-specific SID portions in the 4625 SubjectUserSid and 4740 TargetSid fields are replaced with `REDACTED_DOMAIN_SID`; the original RID suffixes are retained. The malformed ActivityID redaction in event 4625 is replaced with a quoted placeholder. Well-known SIDs, synthetic host and account names, event record IDs and timestamps are kept for analysis. Credentials are not included in the published text exports.
 
-The simulation originated locally within DC01.
+## References
 
-Local investigation: validated.
-KQL and Microsoft Sentinel validation: pending.
+- [Microsoft: Event 4625, failed logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625)
+- [Microsoft: Event 4740, account lockout](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740)
+- [Microsoft: runas](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/runas)

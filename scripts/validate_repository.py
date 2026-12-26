@@ -1,0 +1,92 @@
+"""Validate repository documentation and sanitized event evidence."""
+from pathlib import Path
+import re
+import sys
+from urllib.parse import unquote, urlsplit
+from xml.etree import ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+FENCE = re.compile(r"^\s{0,3}(\x60{3,}|~{3,})(.*)$")
+LINK = re.compile(r"!?\[[^\]\n]*\]\(([^)\s]+)\)")
+DOMAIN_SID = re.compile(r"\bS-1-5-21-\d+-\d+-\d+(?:-\d+)?\b", re.I)
+NS = {"e": "http://schemas.microsoft.com/win/2004/08/events/event"}
+ERRORS = []
+
+
+def fail(path, message):
+    ERRORS.append(f"{path.relative_to(ROOT)}: {message}")
+
+
+def check_markdown(path):
+    fence = None
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        match = FENCE.match(line)
+        if match:
+            marker, tail = match.groups()
+            if fence is None:
+                fence = marker
+            elif marker[0] == fence[0] and len(marker) >= len(fence) and not tail.strip():
+                fence = None
+            continue
+        if fence is not None:
+            continue
+        for target in LINK.findall(line):
+            uri = urlsplit(target)
+            if uri.scheme or uri.netloc or not uri.path:
+                continue
+            destination = (path.parent / unquote(uri.path)).resolve()
+            if not destination.is_relative_to(ROOT) or not destination.exists():
+                fail(path, f"line {number}: invalid local link {target}")
+    if fence is not None:
+        fail(path, "unclosed Markdown code fence")
+
+
+def check_event(path):
+    content = path.read_text(encoding="utf-8")
+    if DOMAIN_SID.search(content):
+        fail(path, "unredacted domain SID")
+    start = content.find("<Event ")
+    if start == -1:
+        fail(path, "missing event XML")
+        return
+    try:
+        event = ET.fromstring(content[start:])
+    except ET.ParseError as exc:
+        fail(path, f"invalid event XML: {exc}")
+        return
+    event_id = event.findtext("e:System/e:EventID", namespaces=NS)
+    record_id = event.findtext("e:System/e:EventRecordID", namespaces=NS)
+    expected = re.match(r"event-(\d+)-", path.name)
+    if not event_id or not record_id:
+        fail(path, "missing event ID or record ID")
+    elif expected and event_id != expected.group(1):
+        fail(path, "event ID does not match filename")
+
+
+def main():
+    required = [
+        "README.md",
+        ".gitignore",
+        "labs/01-detection-engineering/README.md",
+    ]
+    for name in required:
+        path = ROOT / name
+        if not path.is_file() or not path.stat().st_size:
+            fail(path, "missing or empty required file")
+
+    for path in [ROOT / "README.md", *sorted((ROOT / "labs").rglob("README.md"))]:
+        if path.is_file():
+            check_markdown(path)
+    for path in sorted((ROOT / "labs").glob("*/evidence/**/event-*.txt")):
+        check_event(path)
+
+    if ERRORS:
+        for error in ERRORS:
+            print(f"[ERROR] {error}", file=sys.stderr)
+        return 1
+    print("[OK] REPOSITORY VALIDATION PASSED")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

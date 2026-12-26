@@ -70,7 +70,7 @@ Event Xml:
     <Keywords>0x8010000000000000</Keywords>
     <TimeCreated SystemTime="2026-12-26T07:39:13.3054454Z" />
     <EventRecordID>6063</EventRecordID>
-    <Correlation ActivityID=REDACTED_DOMAIN_SID-500 />
+    <Correlation ActivityID="REDACTED_ACTIVITY_ID" />
     <Execution ProcessID="780" ThreadID="5804" />
     <Channel>Security</Channel>
     <Computer>DC01.corp.test</Computer>

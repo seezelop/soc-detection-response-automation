@@ -288,6 +288,10 @@ The mapping describes the simulated behavior, not a confirmed malicious privileg
 - The scenario monitors a global domain group; local and universal security groups generate different event IDs.
 - The lab uses a single domain controller and does not test multi-domain or replication-related alerting.
 
+## Local detection dataset
+
+The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. KQL and Sentinel rule validation remain pending.
+
 ## Evidence handling
 
 The text exports are sanitized and formatted for publication. Domain-specific SID portions in the exported events are replaced with `REDACTED_DOMAIN_SID`, retaining RID suffixes. DET-001 also uses a placeholder for its ActivityID. For DET-003, the physical client hostname is replaced with LAB-CLIENT. Well-known SIDs, synthetic lab host and account names, event record IDs and timestamps are retained for analysis. Credentials are not included in the published text exports.
@@ -299,3 +303,51 @@ The text exports are sanitized and formatted for publication. Domain-specific SI
 - [Microsoft: Event 4625, failed logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625)
 - [Microsoft: Event 4740, account lockout](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740)
 - [Microsoft: runas](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/runas)
+
+## Local KQL Validation
+
+The Microsoft Kusto Emulator provides a local environment
+for developing and validating KQL detections before
+deployment to Microsoft Sentinel.
+
+### Implementation
+
+- Docker-based Kusto Emulator.
+- SecurityEvent schema aligned with Microsoft Azure Monitor.
+- Dataset containing 16 real, sanitized Windows Security Events.
+- Python-based data ingestion and query execution.
+- Interactive query execution using Kusto Explorer for VS Code.
+- Version-controlled KQL detection rules.
+
+### Validation Status
+
+- DET-001: KQL validated locally.
+- DET-002: KQL validation pending.
+- DET-003: KQL validation pending.
+- DET-004: KQL validation pending.
+- Microsoft Sentinel validation pending for all detections.
+
+### DET-001 KQL Validation Results
+
+- Failed authentication attempts: 5.
+- Target account: finance.user.
+- Source address: ::1.
+- Observed duration: 34.48 seconds.
+- Detection results: 1.
+- Account lockout: confirmed through Event ID 4740.
+
+The detection uses a sliding five-minute window to
+correlate failed authentication attempts.
+
+This validation demonstrates detection-as-code principles
+using a reproducible local dataset.
+
+![KQL account lockout investigation](evidence/det-001/kql-account-lockout-correlation.png)
+
+### References
+
+- [KQL detection rule](detections/det-001-brute-force.kql)
+- [KQL detection output](evidence/det-001/kql-brute-force-result.json)
+- [SecurityEvent dataset](datasets/security-events.csv)
+- [Microsoft Kusto Emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-overview)
+

@@ -22,3 +22,6 @@ jobs:
 
       - name: Validate repository documentation and evidence
         run: python3 scripts/validate_repository.py
+
+      - name: Verify reproducible Windows event dataset
+        run: python3 scripts/build_security_events.py --check

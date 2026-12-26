@@ -63,6 +63,55 @@ def check_event(path):
         fail(path, "event ID does not match filename")
 
 
+
+def check_lab_consistency():
+    path = ROOT / "labs/01-detection-engineering/README.md"
+    if not path.is_file():
+        return
+    content = path.read_text(encoding="utf-8")
+    for heading in ("## Evidence handling", "## References"):
+        if content.splitlines().count(heading) != 1:
+            fail(path, f"expected exactly one heading: {heading}")
+
+    required_evidence = {
+        "DET-001": ["brute-force-account-lockout.png", "event-4625-failed-logon.txt",
+                    "event-4740-account-lockout.txt"],
+        "DET-002": ["password-spraying-correlation.png"],
+        "DET-003": ["success-after-failures.png", "event-4625-failed-logon.txt",
+                    "event-4624-successful-logon.txt"],
+        "DET-004": ["privileged-group-membership-change.png",
+                    "event-4728-group-member-added.txt", "event-4729-group-member-removed.txt"],
+    }
+    validated = 0
+    for scenario, names in required_evidence.items():
+        rows = re.findall(r"^\| " + scenario + r" \|[^|]+\|\s*([^|]+)\|", content, re.M)
+        if len(rows) != 1:
+            fail(path, f"{scenario}: missing or duplicate status row")
+            continue
+        evidence_dir = path.parent / "evidence" / scenario.lower()
+        is_validated = rows[0].strip() == "Validated"
+        if not is_validated:
+            if evidence_dir.is_dir() and any(evidence_dir.iterdir()):
+                fail(path, f"{scenario}: evidence exists but local validation is not documented")
+            continue
+        validated += 1
+        headings = list(re.finditer(r"^## " + scenario + r" - .+$", content, re.M))
+        if len(headings) != 1:
+            fail(path, f"{scenario}: missing or duplicate investigation section")
+            continue
+        section = re.split(r"^## ", content[headings[0].end():], maxsplit=1, flags=re.M)[0]
+        for name in names:
+            link = f"evidence/{scenario.lower()}/{name}"
+            if not (evidence_dir / name).is_file() or link not in section:
+                fail(path, f"{scenario}: missing file or evidence link {link}")
+
+    root_readme = ROOT / "README.md"
+    if root_readme.is_file():
+        expected = f"{validated} of {len(required_evidence)} scenarios validated locally"
+        if expected not in root_readme.read_text(encoding="utf-8"):
+            fail(root_readme, f"expected roadmap progress: {expected}")
+
+
 def main():
     required = [
         "README.md",
@@ -79,6 +128,8 @@ def main():
             check_markdown(path)
     for path in sorted((ROOT / "labs").glob("*/evidence/**/event-*.txt")):
         check_event(path)
+
+    check_lab_consistency()
 
     if ERRORS:
         for error in ERRORS:

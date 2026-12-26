@@ -30,4 +30,11 @@ A hands-on cybersecurity portfolio focused on SOC operations, detection engineer
 
 [GitHub Actions](.github/workflows/ci.yml) runs repository baseline checks on pushes and pull requests. These checks validate documentation links, Markdown code fences and exported event XML. They do not validate live SIEM rules or incident response integrations.
 
-[CI Test](nonexistent-file.md)
+
+## Repository Governance
+
+- Protected main branch.
+- Mandatory pull requests.
+- Required GitHub Actions status checks.
+- Automated documentation and evidence validation.
+- Merge blocked when required CI checks fail.

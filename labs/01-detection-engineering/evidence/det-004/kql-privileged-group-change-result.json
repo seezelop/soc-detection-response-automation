@@ -1,0 +1,81 @@
+{
+  "TableName": "Table_0",
+  "Columns": [
+    {
+      "ColumnName": "TimeGenerated",
+      "DataType": "DateTime",
+      "ColumnType": "datetime"
+    },
+    {
+      "ColumnName": "Computer",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "EventID",
+      "DataType": "Int32",
+      "ColumnType": "int"
+    },
+    {
+      "ColumnName": "EventRecordId",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "Actor",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "TargetGroup",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "GroupSid",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "Member",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "MemberSid",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "Action",
+      "DataType": "String",
+      "ColumnType": "string"
+    }
+  ],
+  "Rows": [
+    [
+      "2026-12-26T17:02:35.0377035Z",
+      "DC01.corp.test",
+      4728,
+      "6492",
+      "Administrator",
+      "Domain Admins",
+      "REDACTED_DOMAIN_SID-512",
+      "CN=IT Admin,OU=IT,DC=corp,DC=test",
+      "REDACTED_DOMAIN_SID-1108",
+      "Member added"
+    ],
+    [
+      "2026-12-26T17:02:35.2235821Z",
+      "DC01.corp.test",
+      4729,
+      "6494",
+      "Administrator",
+      "Domain Admins",
+      "REDACTED_DOMAIN_SID-512",
+      "CN=IT Admin,OU=IT,DC=corp,DC=test",
+      "REDACTED_DOMAIN_SID-1108",
+      "Member removed"
+    ]
+  ]
+}

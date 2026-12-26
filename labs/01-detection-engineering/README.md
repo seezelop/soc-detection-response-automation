@@ -324,7 +324,7 @@ deployment to Microsoft Sentinel.
 - DET-001: KQL validated locally.
 - DET-002: KQL validated locally.
 - DET-003: KQL validated locally.
-- DET-004: KQL validation pending.
+- DET-004: KQL validated locally.
 - Microsoft Sentinel validation pending for all detections.
 
 ### DET-001 KQL Validation Results
@@ -404,4 +404,35 @@ behavior. Further investigation is required.
 
 - [KQL detection rule](detections/det-003-success-after-failures.kql)
 - [Detection output](evidence/det-003/kql-success-after-failures-result.json)
+
+
+### DET-004 KQL Validation Results
+
+The detection identified two privileged group membership
+changes involving the Domain Admins group.
+
+| Metric | Observed Result |
+|---|---|
+| Actor | Administrator |
+| Target group | Domain Admins |
+| Affected member | IT Admin |
+| Member added event | 4728 |
+| Member removed event | 4729 |
+| Time between changes | Approximately 187 ms |
+| Detection results | 2 |
+
+The detection identifies the privileged group using its
+name or its relative identifier (RID 512).
+
+Temporary membership in privileged groups may represent
+a security risk even when the membership is subsequently
+removed.
+
+The observed changes were generated intentionally within
+the controlled laboratory environment.
+
+![KQL privileged group membership changes](evidence/det-004/kql-privileged-group-change-result.png)
+
+- [KQL detection rule](detections/det-004-privileged-group-change.kql)
+- [Detection output](evidence/det-004/kql-privileged-group-change-result.json)
 

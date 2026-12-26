@@ -323,7 +323,7 @@ deployment to Microsoft Sentinel.
 
 - DET-001: KQL validated locally.
 - DET-002: KQL validated locally.
-- DET-003: KQL validation pending.
+- DET-003: KQL validated locally.
 - DET-004: KQL validation pending.
 - Microsoft Sentinel validation pending for all detections.
 
@@ -376,4 +376,32 @@ do not independently prove password reuse.
 
 - [KQL detection rule](detections/det-002-password-spraying.kql)
 - [Detection output](evidence/det-002/kql-password-spraying-result.json)
+
+
+### DET-003 KQL Validation Results
+
+The detection correlated two failed network authentication
+attempts followed by a successful logon from the same
+source and target account within a five-minute window.
+
+| Metric | Observed Result |
+|---|---|
+| Target account | it.user |
+| Source address | 192.168.122.1 |
+| Failed attempts | 2 |
+| Logon type | 3 (Network) |
+| Time from last failure to success | 17.328 seconds |
+| Successful logon record ID | 6422 |
+
+The correlation excludes successful authentication events
+that occurred before the failed attempts.
+
+This pattern may indicate credential compromise, but
+legitimate password typing errors can produce similar
+behavior. Further investigation is required.
+
+![KQL successful logon after failures](evidence/det-003/kql-success-after-failures-result.png)
+
+- [KQL detection rule](detections/det-003-success-after-failures.kql)
+- [Detection output](evidence/det-003/kql-success-after-failures-result.json)
 

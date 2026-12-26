@@ -1,0 +1,78 @@
+{
+  "TableName": "Table_0",
+  "Columns": [
+    {
+      "ColumnName": "Computer",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "TargetUserName",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "IpAddress",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "LogonType",
+      "DataType": "Int32",
+      "ColumnType": "int"
+    },
+    {
+      "ColumnName": "SuccessTime",
+      "DataType": "DateTime",
+      "ColumnType": "datetime"
+    },
+    {
+      "ColumnName": "SuccessRecordId",
+      "DataType": "String",
+      "ColumnType": "string"
+    },
+    {
+      "ColumnName": "FailedAttempts",
+      "DataType": "Int64",
+      "ColumnType": "long"
+    },
+    {
+      "ColumnName": "FirstFailure",
+      "DataType": "DateTime",
+      "ColumnType": "datetime"
+    },
+    {
+      "ColumnName": "LastFailure",
+      "DataType": "DateTime",
+      "ColumnType": "datetime"
+    },
+    {
+      "ColumnName": "FailedRecordIds",
+      "DataType": "Object",
+      "ColumnType": "dynamic"
+    },
+    {
+      "ColumnName": "TimeToSuccess",
+      "DataType": "TimeSpan",
+      "ColumnType": "timespan"
+    }
+  ],
+  "Rows": [
+    [
+      "DC01.corp.test",
+      "it.user",
+      "192.168.122.1",
+      3,
+      "2026-12-26T16:42:59.3405969Z",
+      "6422",
+      2,
+      "2026-12-26T16:42:34.8188684Z",
+      "2026-12-26T16:42:42.0125815Z",
+      [
+        "6419",
+        "6417"
+      ],
+      "00:00:17.3280154"
+    ]
+  ]
+}

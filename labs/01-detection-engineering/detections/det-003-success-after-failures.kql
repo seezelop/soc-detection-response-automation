@@ -1,0 +1,25 @@
+let Failures = SecurityEvent
+| where EventID == 4625
+| where SubStatus =~ "0xC000006A"
+| project Computer, TargetUserName, IpAddress, LogonType,
+          FailureTime = TimeGenerated,
+          FailureRecordId = EventRecordId;
+let Successes = SecurityEvent
+| where EventID == 4624
+| project Computer, TargetUserName, IpAddress, LogonType,
+          SuccessTime = TimeGenerated,
+          SuccessRecordId = EventRecordId;
+Failures
+| join kind=inner (Successes)
+    on Computer, TargetUserName, IpAddress, LogonType
+| where FailureTime < SuccessTime
+| where FailureTime >= SuccessTime - 5m
+| summarize
+    FailedAttempts = count(),
+    FirstFailure = min(FailureTime),
+    LastFailure = max(FailureTime),
+    FailedRecordIds = make_set(FailureRecordId)
+    by Computer, TargetUserName, IpAddress, LogonType,
+       SuccessTime, SuccessRecordId
+| where FailedAttempts >= 2
+| extend TimeToSuccess = SuccessTime - LastFailure

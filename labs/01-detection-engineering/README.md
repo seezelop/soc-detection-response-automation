@@ -11,7 +11,7 @@ Detect and investigate suspicious authentication and privilege changes in an Act
 | DET-001 | Password guessing (brute force) | Validated | Pending |
 | DET-002 | Password spraying | Validated | Pending |
 | DET-003 | Successful login after repeated failures | Validated | Pending |
-| DET-004 | Privileged group membership change | Pending | Pending |
+| DET-004 | Privileged group membership change | Validated | Pending |
 
 ## Environment
 
@@ -168,17 +168,7 @@ A controlled network authentication exercise simulated repeated incorrect passwo
 The SMB client on Kubuntu was used to establish an authenticated connection to the domain controller without changing domain logon rights or supplying passwords on the command line.
 
 ```bash
-smbclient '//192.168.122.10/IPC
-The text exports have been sanitized and formatted for publication. The domain-specific SID portions in the 4625 SubjectUserSid and 4740 TargetSid fields are replaced with `REDACTED_DOMAIN_SID`; the original RID suffixes are retained. The malformed ActivityID redaction in event 4625 is replaced with a quoted placeholder. For DET-003, the domain-specific part of the successful event's TargetUserSid is redacted, preserving its RID, and the physical client hostname is replaced with LAB-CLIENT. Well-known SIDs, synthetic host and account names, event record IDs and timestamps are kept for analysis. Credentials are not included in the published text exports.
-
-## References
-
-- [Microsoft: Event 4624, successful logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
-- [Samba: smbclient](https://www.samba.org/samba/docs/current/man-html/smbclient.1.html)
-- [Microsoft: Event 4625, failed logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625)
-- [Microsoft: Event 4740, account lockout](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740)
-- [Microsoft: runas](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/runas)
- -U 'CORP/it.user' -c 'quit'
+smbclient '//192.168.122.10/IPC$' -U 'CORP/it.user' -c 'quit'
 ```
 
 An initial successful connection established a baseline. Two intentionally incorrect passwords were submitted, followed by the correct lab password. Windows Security events were retrieved on DC01 using PowerShell and correlated by the target account, source IP address, logon type and time.
@@ -234,12 +224,78 @@ These mappings describe the simulated threat hypothesis, not confirmed compromis
 - A successful logon establishes that a session was authenticated; it does not prove malicious access.
 - The scenario uses NTLM within a controlled virtual network and does not cover every authentication protocol.
 
+## DET-004 - Privileged Group Membership Change
+
+### Security scenario
+
+An authorized administrator temporarily added the dedicated lab account `it.admin` to the privileged Active Directory group `Domain Admins` and then removed that membership. The scenario simulates an observable account manipulation pattern without demonstrating unauthorized access or use of elevated privileges. No sign-in with the temporarily elevated account was performed in the exercise.
+
+### Simulation methodology
+
+An administrator used the Active Directory PowerShell module on DC01 to add the test account to the group and immediately remove it. The existing membership was checked before the change, and the removal was part of the controlled cleanup. The Security Group Management audit subcategory recorded both operations.
+
+### Investigation results
+
+Date: 2026-12-26. Displayed timestamps are local to DC01 (UTC-03:00).
+
+| Time | Event ID | Record ID | Actor | Member | Target group | Operation |
+|---|---|---|---|---|---|---|
+| 14:02:35 | 4728 | 6492 | Administrator | IT Admin | Domain Admins | Add |
+| 14:02:35 | 4729 | 6494 | Administrator | IT Admin | Domain Admins | Remove |
+
+The UTC timestamps in the exported XML are 17:02:35.0377035 and 17:02:35.2235821, respectively. The removal event followed the addition by approximately 186 milliseconds. Both records have the same initiating logon ID (`0x67492`), member SID and target group SID. The group has RID 512, while the member has RID 1108.
+
+The Subject fields identify the initiating administrator, the Member fields identify the affected account, and the Target fields identify the group. The removal event establishes that the membership was removed; it does not independently establish whether any privileged session or token had been issued.
+
+### Evidence
+
+![Privileged group membership addition and removal](evidence/det-004/privileged-group-membership-change.png)
+
+- [Event 4728: privileged group member added (record 6492)](evidence/det-004/event-4728-group-member-added.txt)
+- [Event 4729: privileged group member removed (record 6494)](evidence/det-004/event-4729-group-member-removed.txt)
+
+Both XML exports are sanitized and formatted for readability. The domain-specific portions of SubjectUserSid, MemberSid and TargetSid are replaced with `REDACTED_DOMAIN_SID`, retaining the RID suffixes.
+
+### Proposed detection logic
+
+- Detect event 4728 when the target group is a monitored privileged global security group, such as Domain Admins.
+- Use the group's actual SID from the monitored domain inventory in production, rather than relying solely on a display name.
+- Identify the initiating account, affected member, computer and timestamp.
+- Correlate event 4729 on the same member and group to identify subsequent removal.
+- Investigate change authorization, ticket records, the actor's activity and any subsequent privileged logons. Removal should not automatically suppress an addition alert.
+
+KQL implementation and Sentinel validation remain pending.
+
+### MITRE ATT&CK
+
+- Tactics: Persistence (TA0003) and Privilege Escalation (TA0004).
+- Technique: [Additional Local or Domain Groups (T1098.007)](https://attack.mitre.org/techniques/T1098/007/).
+- Detection strategy: [Suspicious Addition to Local or Domain Groups (DET0310)](https://attack.mitre.org/detectionstrategies/DET0310/).
+
+The mapping describes the simulated behavior, not a confirmed malicious privilege escalation.
+
+### CompTIA Security+ applied concepts
+
+- Identity and access management.
+- Least privilege and separation of duties.
+- Privileged access monitoring.
+- Change management and incident triage.
+
+### False positives and limitations
+
+- Approved administrative changes, planned maintenance and authorized provisioning may produce the same events.
+- These records establish group membership changes, not whether the change was malicious or the privileges were used.
+- The scenario monitors a global domain group; local and universal security groups generate different event IDs.
+- The lab uses a single domain controller and does not test multi-domain or replication-related alerting.
+
 ## Evidence handling
 
-The text exports have been sanitized and formatted for publication. The domain-specific SID portions in the 4625 SubjectUserSid and 4740 TargetSid fields are replaced with `REDACTED_DOMAIN_SID`; the original RID suffixes are retained. The malformed ActivityID redaction in event 4625 is replaced with a quoted placeholder. Well-known SIDs, synthetic host and account names, event record IDs and timestamps are kept for analysis. Credentials are not included in the published text exports.
+The text exports are sanitized and formatted for publication. Domain-specific SID portions in the exported events are replaced with `REDACTED_DOMAIN_SID`, retaining RID suffixes. DET-001 also uses a placeholder for its ActivityID. For DET-003, the physical client hostname is replaced with LAB-CLIENT. Well-known SIDs, synthetic lab host and account names, event record IDs and timestamps are retained for analysis. Credentials are not included in the published text exports.
 
 ## References
 
+- [Microsoft: Event 4624, successful logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
+- [Samba: smbclient](https://www.samba.org/samba/docs/current/man-html/smbclient.1.html)
 - [Microsoft: Event 4625, failed logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625)
 - [Microsoft: Event 4740, account lockout](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740)
 - [Microsoft: runas](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/runas)

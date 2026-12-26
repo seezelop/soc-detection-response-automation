@@ -6,7 +6,7 @@ A hands-on cybersecurity portfolio focused on SOC operations, detection engineer
 
 | Lab | Focus | Technologies | Status |
 |---|---|---|---|
-| [01](labs/01-detection-engineering/README.md) | Detection Engineering | Active Directory, Sentinel, KQL | 2 of 4 scenarios validated locally; SIEM validation pending |
+| [01](labs/01-detection-engineering/README.md) | Detection Engineering | Active Directory, Sentinel, KQL | 3 of 4 scenarios validated locally; SIEM validation pending |
 | 02 | Endpoint Detection & Response | Microsoft Defender, XDR | Planned |
 | 03 | Incident Management | Python, REST APIs, Jira | Planned |
 | 04 | SOAR Automation | Tracecat, Temporal, Python | Planned |

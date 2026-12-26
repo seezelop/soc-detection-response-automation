@@ -10,7 +10,7 @@ Detect and investigate suspicious authentication and privilege changes in an Act
 |---|---|---|---|
 | DET-001 | Password guessing (brute force) | Validated | Pending |
 | DET-002 | Password spraying | Validated | Pending |
-| DET-003 | Successful login after repeated failures | Pending | Pending |
+| DET-003 | Successful login after repeated failures | Validated | Pending |
 | DET-004 | Privileged group membership change | Pending | Pending |
 
 ## Environment
@@ -156,6 +156,83 @@ KQL implementation and Sentinel validation remain pending.
 - Shared authentication services, misconfigured applications and multiple users behind one NAT gateway can produce similar patterns.
 - Windows authentication logs do not reveal attempted passwords. The pattern is consistent with password spraying but does not independently prove password reuse.
 - The source was local to DC01. In a production network, reliable source identification and environment-specific thresholds are needed.
+
+## DET-003 - Successful Login After Repeated Failures
+
+### Security scenario
+
+A controlled network authentication exercise simulated repeated incorrect password submissions followed by a successful logon using the standard `it.user` account. Unlike DET-001 and DET-002, requests originated from the Kubuntu host rather than from the domain controller itself.
+
+### Simulation methodology
+
+The SMB client on Kubuntu was used to establish an authenticated connection to the domain controller without changing domain logon rights or supplying passwords on the command line.
+
+```bash
+smbclient '//192.168.122.10/IPC
+The text exports have been sanitized and formatted for publication. The domain-specific SID portions in the 4625 SubjectUserSid and 4740 TargetSid fields are replaced with `REDACTED_DOMAIN_SID`; the original RID suffixes are retained. The malformed ActivityID redaction in event 4625 is replaced with a quoted placeholder. For DET-003, the domain-specific part of the successful event's TargetUserSid is redacted, preserving its RID, and the physical client hostname is replaced with LAB-CLIENT. Well-known SIDs, synthetic host and account names, event record IDs and timestamps are kept for analysis. Credentials are not included in the published text exports.
+
+## References
+
+- [Microsoft: Event 4624, successful logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4624)
+- [Samba: smbclient](https://www.samba.org/samba/docs/current/man-html/smbclient.1.html)
+- [Microsoft: Event 4625, failed logon](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4625)
+- [Microsoft: Event 4740, account lockout](https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740)
+- [Microsoft: runas](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/runas)
+ -U 'CORP/it.user' -c 'quit'
+```
+
+An initial successful connection established a baseline. Two intentionally incorrect passwords were submitted, followed by the correct lab password. Windows Security events were retrieved on DC01 using PowerShell and correlated by the target account, source IP address, logon type and time.
+
+### Investigation results
+
+Date: 2026-12-26. Displayed timestamps are local to DC01 (UTC-03:00).
+
+| Time | Event ID | Record ID | Target account | Source | Logon type | Substatus |
+|---|---|---|---|---|---|---|
+| 13:41:07 | 4624 | 6413 | it.user | 192.168.122.1 | 3 | N/A |
+| 13:42:34 | 4625 | 6417 | it.user | 192.168.122.1 | 3 | 0xC000006A |
+| 13:42:42 | 4625 | 6419 | it.user | 192.168.122.1 | 3 | 0xC000006A |
+| 13:42:59 | 4624 | 6422 | it.user | 192.168.122.1 | 3 | N/A |
+
+The initial successful logon (record 6413) is a baseline, not part of the suspicious sequence. The two failures were followed by a successful network logon approximately 25 seconds after the first failure, using the same account and source IP. The exported events confirm NTLM authentication and network logon type 3. The successful event identifies NTLM V2. Source ports differ between connections and are not used as a correlation key.
+
+### Evidence
+
+![Successful network logon after repeated failures](evidence/det-003/success-after-failures.png)
+
+- [Event 4625: failed network logon (record 6417)](evidence/det-003/event-4625-failed-logon.txt)
+- [Event 4624: successful network logon (record 6422)](evidence/det-003/event-4624-successful-logon.txt)
+
+The XML records are sanitized and reformatted for readability. The second failed logon (record 6419) is represented in the correlation table and screenshot; a separate XML export was not collected for this record.
+
+### Proposed detection logic
+
+- Select failed logons (4625) with wrong-password substatus `0xC000006A` and successful logons (4624).
+- Correlate by target domain, target account, source IP, computer and logon type.
+- Identify at least two failures preceding a success within five minutes; do not count the baseline success as part of the sequence.
+- Investigate identity context, subsequent activity and whether the source is expected.
+
+The threshold is specific to this lab and should be tuned against normal authentication behavior. KQL implementation and Sentinel validation remain pending.
+
+### MITRE ATT&CK
+
+- Potential Credential Access: [Password Guessing (T1110.001)](https://attack.mitre.org/techniques/T1110/001/).
+- Potential use of valid credentials: [Valid Accounts (T1078)](https://attack.mitre.org/techniques/T1078/).
+
+These mappings describe the simulated threat hypothesis, not confirmed compromise.
+
+### CompTIA Security+ applied concepts
+
+- Authentication and identity management.
+- Log correlation and monitoring.
+- Threat detection and incident triage.
+
+### False positives and limitations
+
+- A legitimate user correcting a mistyped password can generate the same sequence.
+- Shared source addresses can obscure the identity of the originating client.
+- A successful logon establishes that a session was authenticated; it does not prove malicious access.
+- The scenario uses NTLM within a controlled virtual network and does not cover every authentication protocol.
 
 ## Evidence handling
 

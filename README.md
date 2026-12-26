@@ -29,3 +29,5 @@ A hands-on cybersecurity portfolio focused on SOC operations, detection engineer
 ## Validation
 
 [GitHub Actions](.github/workflows/ci.yml) runs repository baseline checks on pushes and pull requests. These checks validate documentation links, Markdown code fences and exported event XML. They do not validate live SIEM rules or incident response integrations.
+
+[CI Test](nonexistent-file.md)

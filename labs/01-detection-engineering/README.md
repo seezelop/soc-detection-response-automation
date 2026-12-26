@@ -322,7 +322,7 @@ deployment to Microsoft Sentinel.
 ### Validation Status
 
 - DET-001: KQL validated locally.
-- DET-002: KQL validation pending.
+- DET-002: KQL validated locally.
 - DET-003: KQL validation pending.
 - DET-004: KQL validation pending.
 - Microsoft Sentinel validation pending for all detections.
@@ -350,4 +350,30 @@ using a reproducible local dataset.
 - [KQL detection output](evidence/det-001/kql-brute-force-result.json)
 - [SecurityEvent dataset](datasets/security-events.csv)
 - [Microsoft Kusto Emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-overview)
+
+
+### DET-002 KQL Validation Results
+
+The detection identified three failed authentication
+attempts targeting three distinct accounts from the same
+source within a five-minute sliding window.
+
+| Metric | Observed Result |
+|---|---|
+| Failed attempts | 3 |
+| Distinct accounts | 3 |
+| Target accounts | it.user, finance.user, hr.user |
+| Source address | ::1 |
+| MITRE ATT&CK | T1110.003 |
+
+The detection distinguishes password spraying patterns
+from repeated password guessing against a single account.
+
+The source address is local loopback. The observed events
+do not independently prove password reuse.
+
+![KQL password spraying detection](evidence/det-002/kql-password-spraying-result.png)
+
+- [KQL detection rule](detections/det-002-password-spraying.kql)
+- [Detection output](evidence/det-002/kql-password-spraying-result.json)
 

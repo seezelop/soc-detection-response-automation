@@ -1,0 +1,21 @@
+let Failures = SecurityEvent
+| where EventID == 4625
+| where SubStatus =~ "0xC000006A"
+| project Computer, TargetUserName, IpAddress,
+          EventRecordId, FailureTime = TimeGenerated;
+Failures
+| join kind=inner (
+    Failures
+    | project Computer, TargetUserName, IpAddress,
+              WindowEnd = FailureTime
+) on Computer, TargetUserName, IpAddress
+| where FailureTime between ((WindowEnd - 5m) .. WindowEnd)
+| summarize
+    FailedAttempts = count(),
+    FirstSeen = min(FailureTime),
+    LastSeen = max(FailureTime),
+    RecordIds = make_set(EventRecordId)
+    by Computer, TargetUserName, IpAddress, WindowEnd
+| where FailedAttempts >= 5
+| extend Duration = LastSeen - FirstSeen
+| order by WindowEnd asc

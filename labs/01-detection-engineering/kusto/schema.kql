@@ -1,0 +1,23 @@
+.create table SecurityEvent (
+    TimeGenerated:datetime,
+    EventID:int,
+    EventRecordId:string,
+    Computer:string,
+    TargetUserName:string,
+    TargetDomainName:string,
+    TargetSid:string,
+    TargetUserSid:string,
+    SubjectUserName:string,
+    SubjectDomainName:string,
+    SubjectUserSid:string,
+    SubjectLogonId:string,
+    IpAddress:string,
+    IpPort:string,
+    LogonType:int,
+    Status:string,
+    SubStatus:string,
+    MemberName:string,
+    MemberSid:string,
+    AuthenticationPackageName:string,
+    WorkstationName:string
+)

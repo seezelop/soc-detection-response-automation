@@ -1,0 +1,15 @@
+SecurityEvent
+| where EventID in (4728, 4729)
+| where TargetUserName =~ "Domain Admins"
+    or TargetSid endswith "-512"
+| extend Action = case(
+    EventID == 4728, "Member added",
+    "Member removed"
+)
+| project TimeGenerated, Computer, EventID, EventRecordId,
+          Actor = SubjectUserName,
+          TargetGroup = TargetUserName,
+          GroupSid = TargetSid,
+          Member = MemberName,
+          MemberSid, Action
+| order by TimeGenerated asc

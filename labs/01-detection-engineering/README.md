@@ -10,7 +10,7 @@ changes in an Active Directory environment.
 | ID | Scenario | Status |
 |---|---|---|
 | DET-001 | Brute Force | Locally validated |
-| DET-002 | Password Spraying | Pending |
+| DET-002 | Password Spraying | Locally validated |
 | DET-003 | Successful login after repeated failures | Pending |
 | DET-004 | Privileged group membership change | Pending |
 
@@ -21,6 +21,15 @@ changes in an Active Directory environment.
 
 A controlled password guessing simulation was performed
 against a standard Active Directory account.
+
+### Attack Simulation Methodology
+
+The Windows `runas` utility was used to generate controlled
+authentication attempts without closing the existing
+administrator session.
+
+```shell
+runas /user:CORP\finance.user cmd.exe
 
 ### Investigation Results
 
@@ -81,6 +90,76 @@ The simulation originated locally within DC01.
 It does not represent an external network attack.
 
 Sensitive identifiers were anonymized before publication.
+
+Local investigation: validated.
+KQL and Microsoft Sentinel validation: pending.
+
+
+## DET-002 - Password Spraying
+
+### Security Scenario
+
+A controlled password spraying simulation was performed
+against three standard Active Directory accounts.
+
+### Simulation Methodology
+
+The RunAs utility was used to attempt authentication
+with the same deliberately incorrect password across
+three different accounts.
+
+Only one authentication attempt was performed per account.
+
+### Investigation Results
+
+| Time | Event ID | Record ID | Target Account | Source |
+|---|---|---|---|---|
+| 05:24:23 | 4625 | 6207 | it.user | ::1 |
+| 05:24:33 | 4625 | 6210 | finance.user | ::1 |
+| 05:24:47 | 4625 | 6218 | hr.user | ::1 |
+
+Date: 2026-12-26.
+
+Three distinct accounts received failed authentication
+attempts from the same source within 24 seconds.
+
+### Evidence
+
+![Password spraying correlation](evidence/det-002/password-spraying-correlation.png)
+
+### Detection Logic
+
+- Event ID: 4625
+- SubStatus: 0xC000006A
+- Group events by source address
+- Count distinct target accounts
+- Threshold: 3 distinct accounts within 5 minutes
+
+### MITRE ATT&CK
+
+- Tactic: Credential Access (TA0006)
+- Technique: Password Spraying (T1110.003)
+
+### CompTIA Security+ Applied Concepts
+
+- Authentication attacks
+- Identity and Access Management
+- Logging and Monitoring
+- Threat Detection
+
+### False Positives
+
+- Shared authentication services.
+- Misconfigured applications.
+- Multiple users behind the same NAT gateway.
+
+### Limitations
+
+Windows authentication logs do not reveal the attempted
+passwords. The observed pattern is consistent with password
+spraying but does not independently prove password reuse.
+
+The simulation originated locally within DC01.
 
 Local investigation: validated.
 KQL and Microsoft Sentinel validation: pending.

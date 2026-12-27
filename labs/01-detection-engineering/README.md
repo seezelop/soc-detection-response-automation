@@ -436,3 +436,77 @@ the controlled laboratory environment.
 - [KQL detection rule](detections/det-004-privileged-group-change.kql)
 - [Detection output](evidence/det-004/kql-privileged-group-change-result.json)
 
+
+## Reproduce the Local KQL Lab
+
+### Requirements
+
+- Docker and Docker Compose.
+- Python 3.
+- Compatible x86-64 host.
+- At least 4 GB of memory available for Kusto.
+
+No Azure subscription or Active Directory installation
+is required to reproduce the KQL detection exercises.
+
+### Start the environment
+
+```bash
+docker compose -f labs/01-detection-engineering/kusto/compose.yaml up -d
+```
+
+### Initialize the database
+
+```bash
+python3 scripts/init_kusto.py
+```
+
+The initialization script expects an empty SecurityEvent table.
+
+### Run detection regression tests
+
+```bash
+python3 tests/test_kql_detections.py
+```
+
+### Interactive KQL development
+
+Use the Microsoft Kusto Explorer extension for VS Code.
+
+Connection string:
+
+```text
+Data Source=http://localhost:18080;Initial Catalog=NetDefaultDB
+```
+
+### Continuous Integration
+
+GitHub Actions is configured to deploy Kusto Emulator,
+initialize the dataset and execute the four KQL detection
+regression tests.
+
+### Stop the environment
+
+```bash
+docker compose -f labs/01-detection-engineering/kusto/compose.yaml stop
+```
+
+### Remove the environment
+
+```bash
+docker compose -f labs/01-detection-engineering/kusto/compose.yaml down
+```
+
+Removing the container also removes its locally ingested
+data. The environment can be recreated from the
+version-controlled dataset.
+
+### Limitations
+
+Kusto Emulator is intended for development and testing.
+It does not provide authentication and is not a
+replacement for Microsoft Sentinel.
+
+The emulator is exposed only through the local
+loopback interface.
+

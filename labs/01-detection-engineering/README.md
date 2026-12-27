@@ -2,11 +2,13 @@
 
 ## Objective
 
-Detect and investigate suspicious authentication and privilege changes in an Active Directory environment using Windows Security telemetry, then validate detection logic in Microsoft Sentinel (KQL).
+Detect and investigate suspicious authentication and privilege changes in an Active Directory environment using Windows Security telemetry, then develop and validate KQL detection logic locally in Kusto Emulator before future Microsoft Sentinel validation.
+
+**Reproduce this lab:** follow the [Quick Start](../../QUICKSTART.md) to load the dataset, run KQL queries and validate all four detections without an Azure subscription or Active Directory VM.
 
 ## Detection scenarios
 
-| ID | Scenario | Local validation | Sentinel / KQL |
+| ID | Scenario | Local validation | Microsoft Sentinel |
 |---|---|---|---|
 | DET-001 | Password guessing (brute force) | Validated | Pending |
 | DET-002 | Password spraying | Validated | Pending |
@@ -85,7 +87,7 @@ Event 4740 identifies `finance.user` as the locked account and DC01 as the calle
 - Identify at least five failures within five minutes.
 - Correlate event 4740 on the target account and a nearby timestamp to confirm lockout.
 
-These thresholds are lab-specific. KQL implementation and Sentinel validation remain pending.
+These thresholds are lab-specific. KQL implementation has been validated locally; Microsoft Sentinel validation remains pending.
 
 ### MITRE ATT&CK
 
@@ -138,7 +140,7 @@ Three distinct accounts received failed authentication requests from the same lo
 - Count distinct target accounts, rather than total failed attempts.
 - Lab threshold: three distinct accounts within five minutes.
 
-KQL implementation and Sentinel validation remain pending.
+KQL implementation has been validated locally; Microsoft Sentinel validation remains pending.
 
 ### MITRE ATT&CK
 
@@ -202,7 +204,7 @@ The XML records are sanitized and reformatted for readability. The second failed
 - Identify at least two failures preceding a success within five minutes; do not count the baseline success as part of the sequence.
 - Investigate identity context, subsequent activity and whether the source is expected.
 
-The threshold is specific to this lab and should be tuned against normal authentication behavior. KQL implementation and Sentinel validation remain pending.
+The threshold is specific to this lab and should be tuned against normal authentication behavior. KQL implementation has been validated locally; Microsoft Sentinel validation remains pending.
 
 ### MITRE ATT&CK
 
@@ -264,7 +266,7 @@ Both XML exports are sanitized and formatted for readability. The domain-specifi
 - Correlate event 4729 on the same member and group to identify subsequent removal.
 - Investigate change authorization, ticket records, the actor's activity and any subsequent privileged logons. Removal should not automatically suppress an addition alert.
 
-KQL implementation and Sentinel validation remain pending.
+KQL implementation has been validated locally; Microsoft Sentinel validation remains pending.
 
 ### MITRE ATT&CK
 
@@ -290,7 +292,7 @@ The mapping describes the simulated behavior, not a confirmed malicious privileg
 
 ## Local detection dataset
 
-The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. KQL and Sentinel rule validation remain pending.
+The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. The four KQL detections have been validated locally and in CI. Microsoft Sentinel validation remains pending.
 
 ## Evidence handling
 
@@ -439,74 +441,4 @@ the controlled laboratory environment.
 
 ## Reproduce the Local KQL Lab
 
-### Requirements
-
-- Docker and Docker Compose.
-- Python 3.
-- Compatible x86-64 host.
-- At least 4 GB of memory available for Kusto.
-
-No Azure subscription or Active Directory installation
-is required to reproduce the KQL detection exercises.
-
-### Start the environment
-
-```bash
-docker compose -f labs/01-detection-engineering/kusto/compose.yaml up -d
-```
-
-### Initialize the database
-
-```bash
-python3 scripts/init_kusto.py
-```
-
-The initialization script expects an empty SecurityEvent table.
-
-### Run detection regression tests
-
-```bash
-python3 tests/test_kql_detections.py
-```
-
-### Interactive KQL development
-
-Use the Microsoft Kusto Explorer extension for VS Code.
-
-Connection string:
-
-```text
-Data Source=http://localhost:18080;Initial Catalog=NetDefaultDB
-```
-
-### Continuous Integration
-
-GitHub Actions is configured to deploy Kusto Emulator,
-initialize the dataset and execute the four KQL detection
-regression tests.
-
-### Stop the environment
-
-```bash
-docker compose -f labs/01-detection-engineering/kusto/compose.yaml stop
-```
-
-### Remove the environment
-
-```bash
-docker compose -f labs/01-detection-engineering/kusto/compose.yaml down
-```
-
-Removing the container also removes its locally ingested
-data. The environment can be recreated from the
-version-controlled dataset.
-
-### Limitations
-
-Kusto Emulator is intended for development and testing.
-It does not provide authentication and is not a
-replacement for Microsoft Sentinel.
-
-The emulator is exposed only through the local
-loopback interface.
-
+Follow the [Quick Start](../../QUICKSTART.md) for prerequisites, deployment, ingestion, query execution, regression tests, VS Code setup, troubleshooting and cleanup.

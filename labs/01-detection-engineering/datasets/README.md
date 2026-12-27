@@ -40,4 +40,4 @@ Domain SID prefixes and the physical client hostname were anonymized during expo
 | DET-003 | 6417, 6419, 6422 | Two failures and subsequent network logon |
 | DET-004 | 6492, 6494 | Privileged group addition and removal |
 
-Records 6063 and 6413 are preliminary observations and serve as controls. The KQL rules have not yet been executed. The dataset also contains overlapping authentication activity, so future detection tests must use the intended time windows and correlation keys.
+Records 6063 and 6413 are preliminary observations and serve as controls. All four KQL rules have been validated locally against this fixture and through regression tests in CI. The dataset also contains overlapping authentication activity, so detection tests must use the intended time windows and correlation keys. Microsoft Sentinel validation remains pending. See the [Quick Start](../../../QUICKSTART.md) to reproduce the tests.

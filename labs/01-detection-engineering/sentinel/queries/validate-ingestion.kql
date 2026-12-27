@@ -1,0 +1,26 @@
+// Run each query individually in Log Analytics (Logs).
+// Use the last 24 hours in the time picker.
+SecurityEvent
+| count
+
+// Inspect recent telemetry and source.
+SecurityEvent
+| project TimeGenerated, Computer, EventID, TargetUserName
+| order by TimeGenerated desc
+| take 20
+
+// Check the event distribution.
+SecurityEvent
+| summarize Total = count() by EventID
+| order by Total desc
+
+// Check source and time coverage.
+SecurityEvent
+| summarize Total = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated) by Computer, EventID
+| order by EventID asc
+
+// Optional filter check: any unexpected IDs warrant investigation,
+// e.g. another connector or a pre-existing collection rule.
+SecurityEvent
+| where EventID !in (4624, 4625, 4740, 4728, 4729)
+| summarize Total = count() by Computer, EventID

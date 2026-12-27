@@ -2,6 +2,10 @@
 
 A hands-on cybersecurity portfolio focused on SOC operations, detection engineering, incident response and security automation.
 
+## Get started
+
+[Quick Start: run the local KQL detection lab](QUICKSTART.md) with Docker, Python and 16 sanitized Windows Security events. No Azure subscription or Windows Server VM is needed for these exercises.
+
 ## Roadmap
 
 | Lab | Focus | Technologies | Status |
@@ -11,7 +15,7 @@ A hands-on cybersecurity portfolio focused on SOC operations, detection engineer
 | 03 | Incident Management | Python, REST APIs, Jira | Planned |
 | 04 | SOAR Automation | Tracecat, Temporal, Python | Planned |
 
-## Lab environment
+## Original event collection environment
 
 - Host: Kubuntu with KVM/libvirt.
 - Domain controller: Windows Server 2025 Evaluation (`DC01.corp.test`).
@@ -28,7 +32,7 @@ A hands-on cybersecurity portfolio focused on SOC operations, detection engineer
 
 ## Validation
 
-[GitHub Actions](.github/workflows/ci.yml) runs repository baseline checks on pushes and pull requests. These checks validate documentation links, Markdown code fences and exported event XML. They do not validate live SIEM rules or incident response integrations.
+[GitHub Actions](.github/workflows/ci.yml) runs repository baseline checks on pushes and pull requests. The workflow validates README links, Markdown code fences and exported event XML, verifies the reproducible dataset, starts Kusto Emulator, initializes the database and executes all four KQL detection regression tests. Live Microsoft Sentinel rules and incident response integrations remain outside the scope of these checks.
 
 
 ## Repository Governance

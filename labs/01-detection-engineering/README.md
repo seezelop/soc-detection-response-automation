@@ -2,9 +2,11 @@
 
 ## Objective
 
-Detect and investigate suspicious authentication and privilege changes in an Active Directory environment using Windows Security telemetry, then develop and validate KQL detection logic locally in Kusto Emulator before future Microsoft Sentinel validation.
+Detect and investigate suspicious authentication and privilege changes in an Active Directory environment using Windows Security telemetry, then develop and validate KQL detection logic locally in Kusto Emulator before validating the detections in Microsoft Sentinel.
 
 **Reproduce this lab:** follow the [Quick Start](../../QUICKSTART.md) to load the dataset, run KQL queries and validate all four detections without an Azure subscription or Active Directory VM.
+
+**Cloud extension:** [Microsoft Sentinel hybrid ingestion](sentinel/README.md) documents the Azure Arc and AMA deployment, custom Data Collection Rule, initial ingestion checks, troubleshooting and cleanup. Live telemetry is available; all four detection validations in Sentinel remain pending.
 
 ## Detection scenarios
 

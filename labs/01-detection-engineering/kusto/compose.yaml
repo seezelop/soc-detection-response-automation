@@ -1,0 +1,10 @@
+name: soc-kusto-lab
+
+services:
+  kusto:
+    image: mcr.microsoft.com/azuredataexplorer/kustainer-linux@sha256:8ee6cfdc24cc9f247f12018240e71fbac6887514e25933e31485fe703b4e1cfc
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "127.0.0.1:18080:8080"
+    mem_limit: 4g

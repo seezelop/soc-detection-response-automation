@@ -25,3 +25,21 @@ jobs:
 
       - name: Verify reproducible Windows event dataset
         run: python3 scripts/build_security_events.py --check
+
+      - name: Start Kusto Emulator
+        timeout-minutes: 10
+        run: docker compose -f labs/01-detection-engineering/kusto/compose.yaml up -d
+
+      - name: Initialize Kusto lab
+        run: python3 scripts/init_kusto.py
+
+      - name: Run KQL detection regression tests
+        run: python3 tests/test_kql_detections.py
+
+      - name: Collect Kusto logs on failure
+        if: failure()
+        run: docker compose -f labs/01-detection-engineering/kusto/compose.yaml logs --tail 100
+
+      - name: Stop Kusto Emulator
+        if: always()
+        run: docker compose -f labs/01-detection-engineering/kusto/compose.yaml down

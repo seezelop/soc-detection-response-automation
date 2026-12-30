@@ -31,18 +31,18 @@ Record the UTC query time/range, source machine, query, result, and limitations.
 
 ## DET-001 follow-up (2026-12-28 and 2026-12-29 local time)
 
-See the [cloud investigation](../det-001.md) for event counts, observed incident and variant-specific limitations. The following is the suggested evidence manifest; the operator is preparing the image files locally. Review and add only the selected files that actually exist, with personal details removed.
+See the [cloud investigation](../det-001.md) for event counts, observed incident and variant-specific limitations. The following nine image files are present in the PR branch. The descriptions reflect the intended evidence; review the images for personal details before publishing to a wider audience.
 
-| Suggested filename | Evidence |
+| Filename | Evidence |
 |---|---|
-| `01-windows-security-event-xpath-validation.webp` | Local XPath validation; 497 success and 3 failure records in the selected 500 |
-| `02-sentinel-event-4625-ingestion.webp` | First wrong-password event received in Azure |
-| `03-sentinel-event-4625-analysis.webp` | Wrong-password substatus, loopback and initial ingestion delay |
-| `04-det001-windows-brute-force-simulation.webp` | Finance account failures and lockout |
-| `05-det001-sentinel-brute-force-events.webp` | Seven cloud events, including lockout and later blocked attempt |
-| `06-det001-kql-detection-result.webp` | Query correlation |
-| `07-det001-incident-created.webp` | Defender incident 1 |
+| [01-windows-security-event-xpath-validation.webp](01-windows-security-event-xpath-validation.webp) | Local XPath validation; 497 success and 3 failure records in the selected 500 |
+| [02-sentinel-event-4625-ingestion.webp](02-sentinel-event-4625-ingestion.webp) | First wrong-password event received in Azure |
+| [03-sentinel-event-4625-analysis.webp](03-sentinel-event-4625-analysis.webp) | Wrong-password substatus, loopback and initial ingestion delay |
+| [04-det001-windows-brute-force-simulation.webp](04-det001-windows-brute-force-simulation.webp) | Finance account failures and lockout |
+| [05-det001-sentinel-brute-force-events.webp](05-det001-sentinel-brute-force-events.webp) | Seven cloud events, including lockout and later blocked attempt |
+| [06-det001-kql-detection-result.webp](06-det001-kql-detection-result.webp) | Query correlation |
+| [07-det001-incident-created.webp](07-det001-incident-created.webp) | Defender incident 1 |
 | `08-det001-alert-investigation.webp` | HR account, DC01 and five attempts; mask assigned analyst email |
-| `09-det001-incident-resolved.webp` | Optional closure evidence, only if classification and resolution are actually recorded |
+| `09-det001-incident-resolved.webp` | Closure evidence; classification must be checked separately |
 
-Choose a compact subset for publication. Configuration wizard screenshots are unnecessary; document settings as text. Do not publish a screenshot of the alert with the analyst's email visible. Never claim a tuned-rule retest or closure screenshot exists until it is collected.
+Choose a compact subset for publication. Configuration wizard screenshots are unnecessary; document settings as text. Do not publish a screenshot of the alert with the analyst's email visible. The operator subsequently provided a Cases overview showing incident 1 Closed and incident 2 New, both Medium severity. The operator reported that incident 2 resulted from the tuned-rule retest. That overview was reviewed separately, not added as an additional repository image. It does not establish the individual alert's target identity or query results.

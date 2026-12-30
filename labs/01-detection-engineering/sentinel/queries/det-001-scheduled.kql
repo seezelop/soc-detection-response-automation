@@ -1,5 +1,6 @@
 // DET-001: scheduled candidate; lab thresholds, not a production baseline.
-// The unrestricted 10-minute ingestion gate requires a fresh end-to-end retest.
+// A follow-up incident was observed after the operator's reported retest.
+// Confirm the alert's target and event times for independent regression evidence.
 let Failures = SecurityEvent
 | where TimeGenerated >= ago(30m)
 | where EventID == 4625

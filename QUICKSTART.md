@@ -112,7 +112,7 @@ To run a detection individually:
 python3 scripts/kusto_query.py --file labs/01-detection-engineering/detections/det-001-brute-force.kql
 ```
 
-The [Lab 01 investigation report](labs/01-detection-engineering/README.md) contains the detection hypotheses, evidence, screenshots, MITRE ATT&CK mappings and false-positive considerations. These are lab-specific thresholds, not production-ready alert policies.
+The [Lab 01 index](labs/01-detection-engineering/README.md) links to individual investigations, results and evidence. These are lab-specific thresholds, not production-ready alert policies.
 
 ## 7. Optional: Explore KQL visually in VS Code
 

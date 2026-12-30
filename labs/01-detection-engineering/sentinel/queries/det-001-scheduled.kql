@@ -1,0 +1,31 @@
+// DET-001: scheduled candidate; lab thresholds, not a production baseline.
+// A follow-up incident was observed after the operator's reported retest.
+// Confirm the alert's target and event times for independent regression evidence.
+let Failures = SecurityEvent
+| where TimeGenerated >= ago(30m)
+| where EventID == 4625
+| where SubStatus =~ "0xC000006A"
+| project Computer, TargetUserName, TargetDomainName,
+          IpAddress, EventRecordId,
+          FailureTime = TimeGenerated,
+          IngestedAt = ingestion_time();
+Failures
+| join kind=inner (
+    Failures
+    | project Computer, TargetUserName, TargetDomainName,
+              IpAddress, WindowEnd = FailureTime
+) on Computer, TargetUserName, TargetDomainName, IpAddress
+| where FailureTime between ((WindowEnd - 5m) .. WindowEnd)
+| summarize
+    FirstSeen = min(FailureTime),
+    LastSeen = max(FailureTime),
+    LastIngested = max(IngestedAt),
+    RecordIds = make_set(EventRecordId)
+    by Computer, TargetUserName, TargetDomainName, IpAddress, WindowEnd
+| extend FailedAttempts = array_length(RecordIds)
+| where FailedAttempts >= 5
+| where LastIngested > ago(10m)
+| extend Duration = LastSeen - FirstSeen,
+         TimeGenerated = LastSeen,
+         HostName = tostring(split(Computer, ".")[0]),
+         HostDnsDomain = extract(@"^[^.]+\.(.+)$", 1, Computer)

@@ -6,13 +6,13 @@ Detect and investigate suspicious authentication and privilege changes in an Act
 
 **Reproduce this lab:** follow the [Quick Start](../../QUICKSTART.md) to load the dataset, run KQL queries and validate all four detections without an Azure subscription or Active Directory VM.
 
-**Cloud extension:** [Microsoft Sentinel hybrid ingestion](sentinel/README.md) documents the Azure Arc and AMA deployment, custom Data Collection Rule, initial ingestion checks, troubleshooting and cleanup. Live telemetry is available; all four detection validations in Sentinel remain pending.
+**Cloud extension:** [Microsoft Sentinel hybrid ingestion](sentinel/README.md) documents the Azure Arc and AMA deployment, custom Data Collection Rule, initial ingestion checks, troubleshooting and cleanup. Live telemetry is available and the [DET-001 cloud incident workflow](sentinel/det-001.md) has been demonstrated.
 
 ## Detection scenarios
 
 | ID | Scenario | Local validation | Microsoft Sentinel |
 |---|---|---|---|
-| DET-001 | Password guessing (brute force) | Validated | Pending |
+| DET-001 | Password guessing (brute force) | Validated | Incident observed (diagnostic rule) |
 | DET-002 | Password spraying | Validated | Pending |
 | DET-003 | Successful login after repeated failures | Validated | Pending |
 | DET-004 | Privileged group membership change | Validated | Pending |
@@ -89,7 +89,7 @@ Event 4740 identifies `finance.user` as the locked account and DC01 as the calle
 - Identify at least five failures within five minutes.
 - Correlate event 4740 on the target account and a nearby timestamp to confirm lockout.
 
-These thresholds are lab-specific. KQL implementation has been validated locally; Microsoft Sentinel validation remains pending.
+These thresholds are lab-specific. KQL implementation has been validated locally and against live Microsoft Sentinel data. See the [cloud DET-001 investigation](sentinel/det-001.md) for the incident and rule variants.
 
 ### MITRE ATT&CK
 
@@ -294,7 +294,7 @@ The mapping describes the simulated behavior, not a confirmed malicious privileg
 
 ## Local detection dataset
 
-The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. The four KQL detections have been validated locally and in CI. Microsoft Sentinel validation remains pending.
+The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. The four KQL detections have been validated locally and in CI. DET-001 has also produced a live Sentinel incident with the diagnostic rule.
 
 ## Evidence handling
 
@@ -329,7 +329,7 @@ deployment to Microsoft Sentinel.
 - DET-002: KQL validated locally.
 - DET-003: KQL validated locally.
 - DET-004: KQL validated locally.
-- Microsoft Sentinel validation pending for all detections.
+- Microsoft Sentinel DET-001: incident workflow demonstrated with diagnostic rule. Other cloud detections remain planned.
 
 ### DET-001 KQL Validation Results
 

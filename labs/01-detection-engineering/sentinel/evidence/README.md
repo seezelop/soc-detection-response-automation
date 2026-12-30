@@ -15,7 +15,7 @@ See the [investigation](../det-001.md) for results and incident status.
 | [05](05-det001-sentinel-brute-force-events.webp) | Cloud event sequence |
 | [06](06-det001-kql-detection-result.webp) | KQL correlation |
 | [07](07-det001-incident-created.webp) | Incident created |
-| `08-det001-alert-investigation.webp` | Alert details |
-| `09-det001-incident-resolved.webp` | Closure |
+| [08](08-det001-alert-investigation.webp) | Alert details |
+| [09](09-det001-incident-resolved.webp) | Closure |
 
 Before sharing, review screenshots for analyst email, tenant/subscription and resource IDs, unrelated identities and secrets. No additional screenshot is needed for routine configuration steps.

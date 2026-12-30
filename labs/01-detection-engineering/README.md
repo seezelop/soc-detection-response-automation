@@ -12,7 +12,7 @@ Detect and investigate suspicious authentication and privilege changes in an Act
 
 | ID | Scenario | Local validation | Microsoft Sentinel |
 |---|---|---|---|
-| DET-001 | Password guessing (brute force) | Validated | Incident observed (diagnostic rule) |
+| DET-001 | Password guessing (brute force) | Validated | Two incidents observed; tuned-rule retest reported successful |
 | DET-002 | Password spraying | Validated | Pending |
 | DET-003 | Successful login after repeated failures | Validated | Pending |
 | DET-004 | Privileged group membership change | Validated | Pending |
@@ -294,7 +294,7 @@ The mapping describes the simulated behavior, not a confirmed malicious privileg
 
 ## Local detection dataset
 
-The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. The four KQL detections have been validated locally and in CI. DET-001 has also produced a live Sentinel incident with the diagnostic rule.
+The [Windows SecurityEvent dataset](datasets/README.md) contains the 16 selected source records for reproducible KQL development. The Python conversion and dataset consistency are validated in CI. The four KQL detections have been validated locally and in CI. DET-001 produced a live Sentinel incident with the diagnostic rule; a second incident was observed after the operator's reported tuned-rule retest.
 
 ## Evidence handling
 
@@ -329,7 +329,7 @@ deployment to Microsoft Sentinel.
 - DET-002: KQL validated locally.
 - DET-003: KQL validated locally.
 - DET-004: KQL validated locally.
-- Microsoft Sentinel DET-001: incident workflow demonstrated with diagnostic rule. Other cloud detections remain planned.
+- Microsoft Sentinel DET-001: incident workflow demonstrated, including a second incident following the reported tuned-rule retest. Other cloud detections remain planned.
 
 ### DET-001 KQL Validation Results
 

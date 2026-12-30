@@ -35,6 +35,7 @@ The diagram is an architectural representation, not a screenshot. The virtual ma
 - [Cloud Quick Start](QUICKSTART.md): prerequisites, deployment, ingestion, cost controls and cleanup.
 - [XPath collection filter](config/security-events.xpath): the five event IDs used by the local scenarios.
 - [Ingestion validation queries](queries/validate-ingestion.kql): run individually in Log Analytics.
+- [DET-001 cloud detection and investigation](det-001.md): observed incident, diagnostic and tuned rule variants.
 - [Troubleshooting](troubleshooting.md): tenant selection, agent installation and missing data.
 - [Validation record](evidence/README.md): observed outcome and evidence limitations.
 
@@ -47,8 +48,10 @@ The diagram is an architectural representation, not a screenshot. The virtual ma
 | DC01 registered in Azure Arc | Confirmed by lab operator |
 | AMA extension and custom DCR | Confirmed by lab operator |
 | SecurityEvent ingestion and basic KQL queries | Confirmed by lab operator |
-| Four detection queries against live Sentinel data | Pending |
-| Scheduled analytics rules, alerts and incidents | Pending |
+| DET-001 detection query against live Sentinel data | Validated |
+| DET-002 to DET-004 against live Sentinel data | Planned |
+| Scheduled analytics rule, alert and incident (DET-001 diagnostic variant) | Demonstrated |
+| Unrestricted tuned rule | Configured; independent retest required |
 | Cloud resource teardown | Pending |
 
 The operator reported a count of 41 SecurityEvent records during the initial cloud validation on 2026-12-27. This is not a fixed fixture or an expected count for other deployments. The existing local CI runs the four detections against a deterministic sanitized dataset; it does not provision Azure or validate live Sentinel.

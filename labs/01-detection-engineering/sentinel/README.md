@@ -51,7 +51,7 @@ The diagram is an architectural representation, not a screenshot. The virtual ma
 | DET-001 detection query against live Sentinel data | Validated |
 | DET-002 to DET-004 against live Sentinel data | Planned |
 | Scheduled analytics rule, alert and incident (DET-001 diagnostic variant) | Demonstrated |
-| Unrestricted tuned rule | Configured; independent retest required |
+| Unrestricted tuned rule | Retest reported successful; second incident observed (alert-level correlation not captured) |
 | Cloud resource teardown | Pending |
 
 The operator reported a count of 41 SecurityEvent records during the initial cloud validation on 2026-12-27. This is not a fixed fixture or an expected count for other deployments. The existing local CI runs the four detections against a deterministic sanitized dataset; it does not provision Azure or validate live Sentinel.

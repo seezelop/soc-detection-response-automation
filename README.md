@@ -6,13 +6,13 @@ A hands-on cybersecurity portfolio focused on SOC operations, detection engineer
 
 [Quick Start: run the local KQL detection lab](QUICKSTART.md) with Docker, Python and 16 sanitized Windows Security events. No Azure subscription or Windows Server VM is needed for these exercises.
 
-[Quick Start: connect a local Windows Server to Microsoft Sentinel](labs/01-detection-engineering/sentinel/QUICKSTART.md) using Azure Arc, AMA and a custom collection rule. Requires an Azure subscription; initial live ingestion is validated, live detections remain pending.
+[Quick Start: connect a local Windows Server to Microsoft Sentinel](labs/01-detection-engineering/sentinel/QUICKSTART.md) using Azure Arc, AMA and a custom collection rule. Requires an Azure subscription; live ingestion and the DET-001 incident workflow have been demonstrated.
 
 ## Roadmap
 
 | Lab | Focus | Technologies | Status |
 |---|---|---|---|
-| [01](labs/01-detection-engineering/README.md) | Detection Engineering | Active Directory, Sentinel, KQL | 4 of 4 scenarios validated locally; Sentinel ingestion validated; live detection validation pending |
+| [01](labs/01-detection-engineering/README.md) | Detection Engineering | Active Directory, Sentinel, KQL | 4 of 4 scenarios validated locally; Sentinel ingestion validated; DET-001 incident workflow demonstrated; other live detections planned |
 | 02 | Endpoint Detection & Response | Microsoft Defender, XDR | Planned |
 | 03 | Incident Management | Python, REST APIs, Jira | Planned |
 | 04 | SOAR Automation | Tracecat, Temporal, Python | Planned |

@@ -1,0 +1,30 @@
+// DET-001: temporary diagnostic rule used to generate the observed incident.
+// Do not leave this rule running: overlapping lookbacks can repeat alerts.
+let Failures = SecurityEvent
+| where TimeGenerated >= ago(1h)
+| where TargetUserName =~ "hr.user"
+| where EventID == 4625
+| where SubStatus =~ "0xC000006A"
+| project Computer, TargetUserName, TargetDomainName,
+          IpAddress, EventRecordId,
+          FailureTime = TimeGenerated,
+          IngestedAt = ingestion_time();
+Failures
+| join kind=inner (
+    Failures
+    | project Computer, TargetUserName, TargetDomainName,
+              IpAddress, WindowEnd = FailureTime
+) on Computer, TargetUserName, TargetDomainName, IpAddress
+| where FailureTime between ((WindowEnd - 5m) .. WindowEnd)
+| summarize
+    FirstSeen = min(FailureTime),
+    LastSeen = max(FailureTime),
+    LastIngested = max(IngestedAt),
+    RecordIds = make_set(EventRecordId)
+    by Computer, TargetUserName, TargetDomainName, IpAddress, WindowEnd
+| extend FailedAttempts = array_length(RecordIds)
+| where FailedAttempts >= 5
+| extend Duration = LastSeen - FirstSeen,
+         TimeGenerated = LastSeen,
+         HostName = tostring(split(Computer, ".")[0]),
+         HostDnsDomain = extract(@"^[^.]+\.(.+)$", 1, Computer)

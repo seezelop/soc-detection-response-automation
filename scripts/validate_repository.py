@@ -95,15 +95,25 @@ def check_lab_consistency():
                 fail(path, f"{scenario}: evidence exists but local validation is not documented")
             continue
         validated += 1
-        headings = list(re.finditer(r"^## " + scenario + r" - .+$", content, re.M))
-        if len(headings) != 1:
-            fail(path, f"{scenario}: missing or duplicate investigation section")
+        # The lab README is an index; each scenario has one investigation document.
+        doc_rel = ("sentinel/det-001.md" if scenario == "DET-001"
+                   else f"detections/{scenario.lower()}.md")
+        doc = path.parent / doc_rel
+        if f"]({doc_rel})" not in content or not doc.is_file():
+            fail(path, f"{scenario}: missing investigation document or index link")
             continue
-        section = re.split(r"^## ", content[headings[0].end():], maxsplit=1, flags=re.M)[0]
+        report = doc.read_text(encoding="utf-8")
+        if not re.search(r"^# " + scenario + r" - .+$", report, re.M):
+            fail(doc, f"{scenario}: missing investigation heading")
+        targets = set()
+        for target in LINK.findall(report):
+            uri = urlsplit(target)
+            if not uri.scheme and not uri.netloc and uri.path:
+                targets.add((doc.parent / unquote(uri.path)).resolve())
         for name in names:
-            link = f"evidence/{scenario.lower()}/{name}"
-            if not (evidence_dir / name).is_file() or link not in section:
-                fail(path, f"{scenario}: missing file or evidence link {link}")
+            destination = evidence_dir / name
+            if not destination.is_file() or destination.resolve() not in targets:
+                fail(doc, f"{scenario}: missing file or evidence link {name}")
 
     root_readme = ROOT / "README.md"
     if root_readme.is_file():
@@ -123,7 +133,7 @@ def main():
         if not path.is_file() or not path.stat().st_size:
             fail(path, "missing or empty required file")
 
-    for path in [ROOT / "README.md", *sorted((ROOT / "labs").rglob("README.md"))]:
+    for path in [ROOT / "README.md", ROOT / "QUICKSTART.md", *sorted((ROOT / "labs").rglob("*.md"))]:
         if path.is_file():
             check_markdown(path)
     for path in sorted((ROOT / "labs").glob("*/evidence/**/event-*.txt")):

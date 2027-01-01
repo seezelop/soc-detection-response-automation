@@ -27,4 +27,14 @@ See the [investigation](../../detections/det-002.md).
 | [10](10-det002-kql-password-spraying-result.webp) | KQL correlation |
 | [11](11-det002-incident-created.webp) | Incident and grouped alerts |
 
+## DET-003
+
+See the [investigation](../../detections/det-003.md).
+
+| Screenshot | Evidence |
+|---|---|
+| [12](12-det003-kql-success-after-failures-result.webp) | KQL correlation |
+| [13](13-det003-incident-created.webp) | Incident created |
+| [14](14-det003-incident-resolved.webp) | Incident graph and closure |
+
 Before sharing, review screenshots for analyst email, tenant/subscription and resource IDs, unrelated identities and secrets. No additional screenshot is needed for routine configuration steps.

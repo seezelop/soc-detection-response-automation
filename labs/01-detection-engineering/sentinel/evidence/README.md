@@ -18,4 +18,13 @@ See the [investigation](../det-001.md) for results and incident status.
 | [08](08-det001-alert-investigation.webp) | Alert details |
 | [09](09-det001-incident-resolved.webp) | Closure |
 
+## DET-002
+
+See the [investigation](../../detections/det-002.md).
+
+| Screenshot | Evidence |
+|---|---|
+| [10](10-det002-kql-password-spraying-result.webp) | KQL correlation |
+| [11](11-det002-incident-created.webp) | Incident and grouped alerts |
+
 Before sharing, review screenshots for analyst email, tenant/subscription and resource IDs, unrelated identities and secrets. No additional screenshot is needed for routine configuration steps.

@@ -37,4 +37,18 @@ See the [investigation](../../detections/det-003.md).
 | [13](13-det003-incident-created.webp) | Incident created |
 | [14](14-det003-incident-resolved.webp) | Incident graph and closure |
 
+## DET-004
+
+See the [investigation](../../detections/det-004.md).
+
+| Screenshot | Evidence |
+|---|---|
+| [15](15-det004-kql-privileged-group-change-result.webp) | Membership addition and removal |
+| [16](16-det004-incident-created.webp) | High alert and triggering event |
+| [17](17-det004-incident-resolved.webp) | Incident graph and closure |
+
+## Final incident overview
+
+[18](18-finals-dets.webp): six closed cases across all four detections, classified Benign Positive / Security Testing.
+
 Before sharing, review screenshots for analyst email, tenant/subscription and resource IDs, unrelated identities and secrets. No additional screenshot is needed for routine configuration steps.

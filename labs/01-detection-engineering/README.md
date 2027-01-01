@@ -11,10 +11,12 @@ Detect suspicious authentication and privilege changes in a Windows Server 2025 
 
 | ID | Investigation | Local | Sentinel |
 |---|---|---|---|
-| DET-001 | [Password guessing](sentinel/det-001.md) | Validated | Two incidents observed |
-| DET-002 | [Password spraying](detections/det-002.md) | Validated | Incident 3; two alerts grouped |
-| DET-003 | [Successful logon after failures](detections/det-003.md) | Validated | Incident 4 closed; one alert |
-| DET-004 | [Privileged group membership change](detections/det-004.md) | Validated | Pending |
+| DET-001 | [Password guessing](sentinel/det-001.md) | Validated | Incidents 1 and 2 closed |
+| DET-002 | [Password spraying](detections/det-002.md) | Validated | Incident 3 closed; two alerts grouped |
+| DET-003 | [Successful logon after failures](detections/det-003.md) | Validated | Incidents 4 and 5 closed |
+| DET-004 | [Privileged group membership change](detections/det-004.md) | Validated | Incident 6 closed; one alert |
+
+**Completed (2027-01-01):** 4 detections validated locally and in Sentinel; [all six incidents closed](sentinel/evidence/18-finals-dets.webp) as Benign Positive / Security Testing.
 
 ## Environment
 

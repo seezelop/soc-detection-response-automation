@@ -21,9 +21,9 @@ DC01 remains on the local host. Arc manages the agent; AMA collects events accor
 
 - [Cloud Quick Start](QUICKSTART.md): deployment, cost controls and cleanup.
 - [Collection filter](config/security-events.xpath) and [ingestion checks](queries/validate-ingestion.kql).
-- [DET-001 investigation](det-001.md), [DET-002 investigation](../detections/det-002.md) and [DET-003 investigation](../detections/det-003.md).
+- [DET-001](det-001.md), [DET-002](../detections/det-002.md), [DET-003](../detections/det-003.md) and [DET-004](../detections/det-004.md) investigations.
 - [Troubleshooting](troubleshooting.md) and [evidence index](evidence/README.md).
 
 ## Status
 
-Hybrid ingestion validated; DET-001 through DET-003 produced four observed incidents in total. Other live detections are tracked in the [lab roadmap](../README.md). This is a selective lab collection policy, not a production SOC baseline.
+Hybrid ingestion and all four detections validated. On 2027-01-01, [six observed incidents were closed](evidence/18-finals-dets.webp) as Benign Positive / Security Testing. This is a selective lab collection policy, not a production SOC baseline.

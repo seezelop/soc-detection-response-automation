@@ -1,0 +1,40 @@
+// DET-003: Active Directory Successful Logon After Failures (scheduled Sentinel rule)
+// Run every 5m; look back 30m. Overlap may generate duplicate alerts.
+let Failures = SecurityEvent
+| where TimeGenerated >= ago(30m)
+| where EventID == 4625
+| where SubStatus =~ "0xC000006A"
+| project Computer, TargetUserName, TargetDomainName,
+          IpAddress, LogonType,
+          FailureTime = TimeGenerated,
+          FailureIngested = ingestion_time(),
+          FailureRecordId = EventRecordId;
+let Successes = SecurityEvent
+| where TimeGenerated >= ago(30m)
+| where EventID == 4624
+| project Computer, TargetUserName, TargetDomainName,
+          IpAddress, LogonType,
+          SuccessTime = TimeGenerated,
+          SuccessIngested = ingestion_time(),
+          SuccessRecordId = EventRecordId;
+Failures
+| join kind=inner (Successes)
+    on Computer, TargetUserName, TargetDomainName,
+       IpAddress, LogonType
+| where FailureTime < SuccessTime
+| where FailureTime >= SuccessTime - 5m
+| summarize
+    FirstFailure = min(FailureTime),
+    LastFailure = max(FailureTime),
+    LastIngested = max(max_of(FailureIngested, SuccessIngested)),
+    FailedRecordIds = make_set(FailureRecordId)
+    by Computer, TargetUserName, TargetDomainName,
+       IpAddress, LogonType, SuccessTime, SuccessRecordId
+| extend FailedAttempts = array_length(FailedRecordIds)
+| where FailedAttempts >= 2
+| where LastIngested >= ago(10m)
+| extend TimeToSuccess = SuccessTime - LastFailure,
+         TimeGenerated = SuccessTime,
+         HostName = tostring(split(Computer, ".")[0]),
+         HostDnsDomain = iff(indexof(Computer, ".") >= 0,
+             substring(Computer, indexof(Computer, ".") + 1), "")

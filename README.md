@@ -11,7 +11,7 @@ Hands-on SOC portfolio: detect, investigate and respond to threats using reprodu
 
 | Lab | Technologies | Status |
 |---|---|---|
-| [01 - Detection Engineering](labs/01-detection-engineering/README.md) | Active Directory, KQL, Sentinel | 4 of 4 scenarios validated locally; 3 of 4 scenarios validated through Sentinel incident creation |
+| [01 - Detection Engineering](labs/01-detection-engineering/README.md) | Active Directory, KQL, Sentinel | 4 of 4 scenarios validated locally; 4 of 4 scenarios validated through Sentinel incident creation; 6 cases closed (Completed) |
 | 02 - Endpoint Detection & Response | Defender, XDR | Planned |
 | 03 - Incident Management | Python, REST APIs, Jira | Planned |
 | 04 - SOAR Automation | Tracecat, Temporal, Python | Planned |

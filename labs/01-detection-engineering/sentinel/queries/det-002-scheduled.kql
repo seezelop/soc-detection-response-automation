@@ -1,0 +1,39 @@
+// DET-002: Active Directory Password Spraying (scheduled Sentinel rule)
+// Run every 5m; look back 30m. Overlap may generate duplicate alerts.
+let Failures = SecurityEvent
+| where TimeGenerated >= ago(30m)
+| where EventID == 4625
+| where SubStatus =~ "0xC000006A"
+| where isnotempty(IpAddress)
+| where isnotempty(TargetUserName)
+| where isnotempty(EventRecordId)
+| project Computer,
+          IpAddress,
+          TargetUserName = tolower(TargetUserName),
+          EventRecordId,
+          FailureTime = TimeGenerated,
+          IngestedAt = ingestion_time();
+Failures
+| join kind=inner (
+    Failures
+    | project Computer, IpAddress, WindowEnd = FailureTime
+    | distinct Computer, IpAddress, WindowEnd
+) on Computer, IpAddress
+| where FailureTime between ((WindowEnd - 5m) .. WindowEnd)
+| summarize
+    TargetAccounts = make_set(TargetUserName),
+    RecordIds = make_set(EventRecordId),
+    FirstSeen = min(FailureTime),
+    LastSeen = max(FailureTime),
+    LastIngested = max(IngestedAt)
+    by Computer, IpAddress, WindowEnd
+| extend DistinctAccounts = array_length(TargetAccounts),
+         FailedAttempts = array_length(RecordIds)
+| where DistinctAccounts >= 3
+| where LastIngested >= ago(10m)
+| extend Duration = LastSeen - FirstSeen,
+         TimeGenerated = LastSeen,
+         HostName = tostring(split(Computer, ".")[0]),
+         HostDnsDomain = iff(indexof(Computer, ".") >= 0,
+             substring(Computer, indexof(Computer, ".") + 1), ""),
+         TargetAccountsText = strcat_array(TargetAccounts, ", ")
